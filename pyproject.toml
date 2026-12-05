@@ -1,6 +1,6 @@
 [project]
 name = "ampersight"
-version = "2.2.0"
+version = "2.2.1"
 description = "Electricity statement dashboard with prior-year comparisons and weather context."
 readme = "README.md"
 requires-python = ">=3.12"

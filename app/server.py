@@ -308,6 +308,10 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         path = urlsplit(self.path).path
+        if maintenance_enabled() and path != "/health":
+            return self.reply(
+                503, {"error": "Deployment maintenance"}, headers={"Retry-After": "60"}
+            )
         if path == "/api/dashboard":
             return self.reply(200, enrichment.dashboard())
         if path == "/api/location/search":
@@ -348,6 +352,7 @@ class Handler(BaseHTTPRequestHandler):
                 200,
                 {
                     "status": "ok",
+                    "maintenance": maintenance_enabled(),
                     "version": enrichment.VERSION,
                     "revision": os.environ.get("APP_REVISION", "development"),
                 },
@@ -393,6 +398,10 @@ class Handler(BaseHTTPRequestHandler):
         return self.reply(404, {"error": "Not found."})
 
     def do_POST(self):
+        if maintenance_enabled():
+            return self.reply(
+                503, {"error": "Deployment maintenance"}, headers={"Retry-After": "60"}
+            )
         allowed = (
             "/api/preview",
             "/api/import",
@@ -468,9 +477,17 @@ class Handler(BaseHTTPRequestHandler):
             )
 
 
+def maintenance_enabled():
+    return os.environ.get("AMPERSIGHT_MAINTENANCE", "false").lower() == "true"
+
+
 if __name__ == "__main__":
     initialize()
-    if enrichment.meta("weather_location"):
+    if (
+        not maintenance_enabled()
+        and os.environ.get("AMPERSIGHT_WEATHER_AUTO", "true").lower() != "false"
+        and enrichment.meta("weather_location")
+    ):
         enrichment.refresh_weather()
     port = int(os.environ.get("PORT", "8080"))
     print(f"Ampersight listening on {port}", flush=True)
