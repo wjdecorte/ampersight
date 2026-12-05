@@ -23,6 +23,10 @@ services:
         max-file: "3"
   electric-dashboard:
     image: ${ELECTRIC_IMAGE:-ghcr.io/wjdecorte/ampersight:latest}
+    labels:
+      wud.watch: "${WUD_WATCH:-false}"
+      wud.watch.digest: "true"
+      wud.tag.include: "^latest$$"
     restart: unless-stopped
     depends_on:
       db:
@@ -35,6 +39,8 @@ services:
     environment:
       DATA_DIR: /data
       PORT: "8080"
+      AMPERSIGHT_MAINTENANCE: ${AMPERSIGHT_MAINTENANCE:-false}
+      AMPERSIGHT_WEATHER_AUTO: ${AMPERSIGHT_WEATHER_AUTO:-true}
       PGHOST: db
       PGUSER: ampersight
       PGDATABASE: ampersight

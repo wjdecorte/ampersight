@@ -145,3 +145,17 @@ Open the dashboard in Safari, tap Share, then Add to Home Screen. The Ampersight
 ---
 
 Powered by DeCorte Industries, Inc. © 2026 DeCorte Industries, Inc.
+
+
+## Shared automatic deployment
+
+The NAS-wide updater owns deliberately enrolled app-only updates; WUD stays
+read-only. `ELECTRIC_IMAGE` remains authoritative. Default-off
+`AMPERSIGHT_MAINTENANCE=true` blocks all HTTP except health and prevents weather
+refresh. `AMPERSIGHT_WEATHER_AUTO=false` separately disables startup refresh.
+The shared worker pauses background activity, backs up PostgreSQL (including PDFs)
+and legacy app files, tests isolated recovery, and restores original flags. Never
+archive the live `data/postgres` files as an application backup. No database image
+updates or automatic schema migrations are enrolled. Existing NAS project/service
+names, volumes, ports and environment are preserved; do not overwrite NAS Compose
+with the repository template.

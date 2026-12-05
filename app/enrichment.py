@@ -9,7 +9,7 @@ from urllib.parse import urlencode
 from urllib.request import urlopen
 from zoneinfo import ZoneInfo
 
-VERSION = "2.2.0"
+VERSION = "2.2.1"
 _lock = threading.Lock()
 connect = None
 statement_rows = None
@@ -291,6 +291,8 @@ def weather_context(statements):
 
 
 def refresh_weather():
+    if os.environ.get("AMPERSIGHT_MAINTENANCE", "false").lower() == "true":
+        return False
     if not _lock.acquire(blocking=False):
         return False
     with connect() as db:
