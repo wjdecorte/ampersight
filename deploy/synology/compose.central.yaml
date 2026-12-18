@@ -1,0 +1,42 @@
+services:
+  electric-dashboard:
+    image: ${ELECTRIC_IMAGE:-ghcr.io/wjdecorte/ampersight:latest}
+    labels:
+      wud.watch: "${WUD_WATCH:-false}"
+      wud.watch.digest: "true"
+      wud.tag.include: "^latest$$"
+    restart: unless-stopped
+    ports:
+      - "8088:8080"
+    volumes:
+      # Read-only: only a legacy statements.sqlite is read, once, to import it into PostgreSQL.
+      - ./data:/data:ro
+    environment:
+      DATA_DIR: /data
+      PORT: "8080"
+      AMPERSIGHT_MAINTENANCE: ${AMPERSIGHT_MAINTENANCE:-false}
+      AMPERSIGHT_WEATHER_AUTO: ${AMPERSIGHT_WEATHER_AUTO:-true}
+      PGHOST: nas-postgres
+      PGPORT: "5432"
+      PGUSER: ampersight_app
+      PGDATABASE: ampersight
+      PGPASSWORD: ${AMPERSIGHT_PG_PASSWORD:?Set the central role secret privately}
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m
+    mem_limit: 512m
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    networks: [default, central_db]
+networks:
+  default: {}
+  central_db:
+    external: true
+    name: nas_pg_ampersight

@@ -9,7 +9,7 @@ from urllib.parse import urlencode
 from urllib.request import urlopen
 from zoneinfo import ZoneInfo
 
-VERSION = "2.2.1"
+VERSION = "2.3.0"
 _lock = threading.Lock()
 connect = None
 statement_rows = None
