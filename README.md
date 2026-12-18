@@ -159,3 +159,26 @@ archive the live `data/postgres` files as an application backup. No database ima
 updates or automatic schema migrations are enrolled. Existing NAS project/service
 names, volumes, ports and environment are preserved; do not overwrite NAS Compose
 with the repository template.
+
+## Prepared central PostgreSQL deployment
+
+The optional [central NAS profile](deploy/synology/compose.central.yaml) uses
+`nas-postgres` through the external internal network `nas_pg_ampersight`, with
+role `ampersight_app`. It has no local database dependency. The existing root
+Compose remains the standalone/development profile. Do not switch the live NAS
+file by copying this example: the reviewed migration task renders from the real
+Compose configuration to preserve all existing ports, labels, volumes and flags.
+
+`update.sh` now invokes only `nas-app-update ampersight`; it never pulls or recreates
+containers itself. `scripts/backup-db.sh` invokes the sealed central-profile
+logical-export helper. It requires that the prepared central worker be installed
+and activated first; an export alone is not a restore certificate. The updater
+still takes stopped-writer database/config/legacy-file backups and isolated
+restore/candidate/old-image proofs before each image deployment.
+
+These are preparation changes, not an activated migration. The cutover keeps the
+running app image unchanged, retains the old DB stopped for at least two days,
+and leaves nightly/on-demand updates paused until a post-cutover nightly central
+dump has been recovered from Hyper Backup and tested. No image-only rollback is
+claimed to reverse a migration or preserve later writes. See the nas-postgres
+review package `migrations/ampersight/README.md` for the separately scheduled stages.
